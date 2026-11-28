@@ -10,7 +10,7 @@ Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » po
 ### 1. Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** → colle le contenu de `supabase/migrations/0001_init.sql` → **Run**.
+2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql` puis `0002_usernames_and_instant_friendships.sql`.
 3. **Authentication → URL Configuration** :
    - *Site URL* : l'URL de prod (ex. `https://cine-liste.vercel.app`).
    - *Redirect URLs* : ajoute `http://localhost:3000/**` et `https://cine-liste.vercel.app/**`.
@@ -39,7 +39,7 @@ npm run dev                  # http://localhost:3000
 ## Utilisation
 
 1. Connecte-toi avec ton email (lien magique).
-2. **Mes amis** (ton avatar en haut à droite) : partage ton lien d'invitation ou ton code. La personne qui l'ouvre devient ton amie, dans les deux sens.
+2. **Mes amis** (ton avatar en haut à droite) : partage ton username. Ajoute un ami en saisissant son username ; vous voyez alors immédiatement vos listes.
 3. Ajoute des films depuis la recherche TMDB. Sur **Ma liste**, le menu « En commun avec… » ne garde que les films que toi et tous les amis cochés voulez voir.
 4. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5.
 
@@ -47,12 +47,12 @@ npm run dev                  # http://localhost:3000
 
 | Table | Contenu |
 |---|---|
-| `profiles` | prénom, couleur d'avatar, code ami (créé automatiquement à l'inscription) |
-| `friendships` | une ligne par paire d'amis (`user_a < user_b`), créée via `add_friend_by_code()` |
+| `profiles` | username unique, prénom et couleur d'avatar |
+| `friendships` | une ligne par paire d'amis (`user_a < user_b`), créée à l'ajout d'un username |
 | `movies` | cache des infos TMDB, partagé |
 | `user_movies` | la liste de chacun : statut à voir / vu, note, date, commentaire perso |
 
-Règles RLS : chacun modifie uniquement sa liste ; on lit sa liste et celles de ses amis ; les profils ne sont visibles qu'entre amis.
+Règles RLS : chacun modifie uniquement sa liste ; on lit sa liste et celles de ses amis.
 
 ## Bon à savoir
 
@@ -67,8 +67,7 @@ app/
   vus/                Films vus, notes des amis, moyenne
   ajouter/            Recherche TMDB
   film/[id]/          Fiche film
-  amis/               Invitation, amis, profil
-  invite/[code]/      Page d'invitation
+  amis/               Recherche par username, amis, profil
   login/, auth/       Connexion par lien magique
   actions.ts          Server Actions (liste, amis, auth)
 components/           UI (tickets, avatars, menu de filtre)

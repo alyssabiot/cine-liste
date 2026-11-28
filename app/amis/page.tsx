@@ -1,11 +1,14 @@
-import { addFriend, removeFriend, signOut, updateProfile } from '@/app/actions'
-import { CopyButton } from '@/components/CopyButton'
+import { addFriendByUsername, removeFriend, signOut, updateProfile } from '@/app/actions'
 import { Avatar, BackButton } from '@/components/ui'
 import { getFriends, requireMe } from '@/lib/data'
 
 const COLORS = ['#E8B84A', '#7FB2E5', '#F27A7A', '#5FD3B5', '#C9A0F2', '#F2A65A']
 
-export default async function Amis({ searchParams }: { searchParams: Promise<{ ajout?: string; erreur?: string }> }) {
+export default async function Amis({
+  searchParams,
+}: {
+  searchParams: Promise<{ ajout?: string; erreur?: string }>
+}) {
   const { supabase, me } = await requireMe()
   const { ajout, erreur } = await searchParams
   const friends = await getFriends(supabase, me.id)
@@ -23,25 +26,30 @@ export default async function Amis({ searchParams }: { searchParams: Promise<{ a
 
         <section className="field">
           <h2 className="label" style={{ margin: 0 }}>
-            Inviter un ami
+            Trouver un ami
           </h2>
           <p className="muted small" style={{ margin: 0, lineHeight: 1.5 }}>
-            Envoie ce lien, ou donne ton code. La personne qui l&apos;ouvre devient ton amie et voit ta liste.
+            Ton username : <b>@{me.username}</b>. Ajouter un username partage immédiatement vos listes.
           </p>
-          <div className="row">
-            <span className="input" style={{ display: 'inline-flex', alignItems: 'center', fontFamily: 'var(--font-display)', fontSize: 26, letterSpacing: 3 }}>
-              {me.friend_code}
-            </span>
-            <CopyButton text={`/invite/${me.friend_code}`} />
-          </div>
         </section>
 
-        <form action={addFriend} className="field">
-          <label htmlFor="code" className="label">
-            Ajouter avec un code
+        <form action={addFriendByUsername} className="field">
+          <label htmlFor="username" className="label">
+            Username de ton ami
           </label>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input id="code" name="code" className="input" style={{ flex: 1, textTransform: 'uppercase' }} required minLength={8} maxLength={8} autoComplete="off" />
+            <input
+              id="username"
+              name="username"
+              className="input"
+              style={{ flex: 1 }}
+              placeholder="username"
+              required
+              minLength={3}
+              maxLength={21}
+              pattern="@?[A-Za-z0-9_]{3,20}"
+              autoComplete="off"
+            />
             <button className="btn btn-gold" type="submit">
               Ajouter
             </button>
@@ -56,7 +64,10 @@ export default async function Amis({ searchParams }: { searchParams: Promise<{ a
           {friends.map((f) => (
             <div key={f.id} className="card">
               <Avatar profile={f} />
-              <span style={{ flex: 1, fontWeight: 600 }}>{f.display_name}</span>
+              <span style={{ flex: 1, fontWeight: 600 }}>
+                {f.display_name}
+                <span className="muted small" style={{ display: 'block', fontWeight: 400 }}>@{f.username}</span>
+              </span>
               <form action={removeFriend}>
                 <input type="hidden" name="friend_id" value={f.id} />
                 <button className="btn btn-sm" type="submit" aria-label={`Retirer ${f.display_name} de mes amis`}>
@@ -71,6 +82,21 @@ export default async function Amis({ searchParams }: { searchParams: Promise<{ a
           <h2 className="label" style={{ margin: 0 }}>
             Mon profil
           </h2>
+          <label htmlFor="profile_username" className="small muted">
+            Username
+          </label>
+          <input
+            id="profile_username"
+            name="username"
+            className="input"
+            defaultValue={me.username}
+            minLength={3}
+            maxLength={20}
+            pattern="[A-Za-z0-9_]{3,20}"
+            autoComplete="username"
+            required
+          />
+          <span className="muted small">3 à 20 lettres, chiffres ou tirets bas ; modifiable à tout moment.</span>
           <label htmlFor="display_name" className="small muted">
             Prénom affiché
           </label>

@@ -93,19 +93,25 @@ export async function saveNote(formData: FormData) {
 // --- Amis ------------------------------------------------------------------
 
 const FRIEND_ERRORS: Record<string, string> = {
-  unknown_code: 'Ce code ne correspond à personne.',
-  own_code: "C'est ton propre code.",
+  invalid_username: 'Un username doit contenir 3 à 20 lettres, chiffres ou tirets bas.',
+  unknown_username: 'Aucun compte ne correspond à ce username.',
+  own_username: "C'est ton propre username.",
+  already_friends: 'Cette personne fait déjà partie de tes amis.',
 }
 
-export async function addFriend(formData: FormData) {
+export async function addFriendByUsername(formData: FormData) {
   const { supabase } = await requireMe()
-  const code = String(formData.get('code') ?? '')
-  const { data, error } = await supabase.rpc('add_friend_by_code', { code })
-  refresh()
+  const username = String(formData.get('username') ?? '').trim().replace(/^@/, '').toLowerCase()
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    redirect(`/amis?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
+  }
+
+  const { data, error } = await supabase.rpc('add_friend_by_username', { requested_username: username })
   if (error) {
     const key = Object.keys(FRIEND_ERRORS).find((k) => error.message.includes(k))
     redirect(`/amis?erreur=${encodeURIComponent(key ? FRIEND_ERRORS[key] : "Impossible d'ajouter cet ami.")}`)
   }
+  refresh()
   redirect(`/amis?ajout=${encodeURIComponent(String(data))}`)
 }
 
@@ -119,12 +125,24 @@ export async function removeFriend(formData: FormData) {
 
 export async function updateProfile(formData: FormData) {
   const { supabase, me } = await requireMe()
+  const username = String(formData.get('username') ?? '').trim().replace(/^@/, '').toLowerCase()
   const display_name = String(formData.get('display_name') ?? '').trim().slice(0, 40)
   const color = String(formData.get('color') ?? '')
-  await supabase
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    redirect(`/amis?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
+  }
+  const { error } = await supabase
     .from('profiles')
-    .update({ display_name: display_name || me.display_name, color: /^#[0-9a-f]{6}$/i.test(color) ? color : me.color })
+    .update({
+      username,
+      display_name: display_name || me.display_name,
+      color: /^#[0-9a-f]{6}$/i.test(color) ? color : me.color,
+    })
     .eq('id', me.id)
+  if (error?.code === '23505') {
+    redirect(`/amis?erreur=${encodeURIComponent('Ce username est déjà utilisé.')}`)
+  }
+  if (error) throw error
   refresh()
 }
 
