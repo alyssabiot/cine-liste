@@ -1,0 +1,78 @@
+# Ciné-liste
+
+Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » pour retrouver les films que tu veux voir avec un ou plusieurs amis.
+
+- **Stack** : Next.js 16 (App Router, Server Actions) · Supabase (Auth par lien magique, Postgres + RLS) · TMDB pour les films · Vercel pour l'hébergement.
+- **Coût** : rien, avec les offres gratuites de Vercel (Hobby), Supabase (Free) et l'API TMDB (usage non commercial).
+
+## Mise en route
+
+### 1. Supabase
+
+1. Crée un projet sur [supabase.com](https://supabase.com).
+2. **SQL Editor** → colle le contenu de `supabase/migrations/0001_init.sql` → **Run**.
+3. **Authentication → URL Configuration** :
+   - *Site URL* : l'URL de prod (ex. `https://cine-liste.vercel.app`).
+   - *Redirect URLs* : ajoute `http://localhost:3000/**` et `https://cine-liste.vercel.app/**`.
+4. **Project Settings → API** : récupère l'URL du projet et la clé *publishable* (l'ancienne clé `anon` fonctionne aussi).
+
+> L'envoi d'emails intégré de Supabase est limité à quelques emails par heure : suffisant à deux, mais branche un SMTP (Resend, Brevo…) si vous êtes plus nombreux.
+
+### 2. TMDB
+
+Crée un compte sur [themoviedb.org](https://www.themoviedb.org) → Paramètres → API → demande une clé, puis copie le **jeton d'accès en lecture** (v4, commence par `eyJ…`).
+
+### 3. En local
+
+```bash
+cp .env.example .env.local   # puis remplis les 3 valeurs
+npm install
+npm run dev                  # http://localhost:3000
+```
+
+### 4. Vercel
+
+1. Pousse le dossier sur un dépôt GitHub.
+2. Sur [vercel.com](https://vercel.com) → **Add New → Project** → importe le dépôt.
+3. Ajoute les 3 variables d'environnement de `.env.example`, puis **Deploy**.
+
+## Utilisation
+
+1. Connecte-toi avec ton email (lien magique).
+2. **Mes amis** (ton avatar en haut à droite) : partage ton lien d'invitation ou ton code. La personne qui l'ouvre devient ton amie, dans les deux sens.
+3. Ajoute des films depuis la recherche TMDB. Sur **Ma liste**, le menu « En commun avec… » ne garde que les films que toi et tous les amis cochés voulez voir.
+4. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5.
+
+## Modèle de données
+
+| Table | Contenu |
+|---|---|
+| `profiles` | prénom, couleur d'avatar, code ami (créé automatiquement à l'inscription) |
+| `friendships` | une ligne par paire d'amis (`user_a < user_b`), créée via `add_friend_by_code()` |
+| `movies` | cache des infos TMDB, partagé |
+| `user_movies` | la liste de chacun : statut à voir / vu, note, date, commentaire perso |
+
+Règles RLS : chacun modifie uniquement sa liste ; on lit sa liste et celles de ses amis ; les profils ne sont visibles qu'entre amis.
+
+## Bon à savoir
+
+- Un projet Supabase gratuit est mis en pause après 7 jours sans activité. Il se relance d'un clic depuis le tableau de bord.
+- Les amis voient toute ta liste. Pour garder des films privés, ajouter une colonne `is_private` à `user_movies` et l'exclure dans la règle de lecture des amis.
+
+## Arborescence
+
+```
+app/
+  page.tsx            Ma liste (à voir) + filtre « En commun avec »
+  vus/                Films vus, notes des amis, moyenne
+  ajouter/            Recherche TMDB
+  film/[id]/          Fiche film
+  amis/               Invitation, amis, profil
+  invite/[code]/      Page d'invitation
+  login/, auth/       Connexion par lien magique
+  actions.ts          Server Actions (liste, amis, auth)
+components/           UI (tickets, avatars, menu de filtre)
+lib/                  Clients Supabase, TMDB, helpers
+proxy.ts              Rafraîchit la session et protège les pages
+supabase/migrations/  Schéma SQL + RLS
+```
