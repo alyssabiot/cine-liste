@@ -38,7 +38,7 @@ export function CommonFilter({ friends, selected }: { friends: Profile[]; select
             </label>
           ))}
           {friends.length === 0 && <div className="menu-head">Tu n'as pas encore d'amis ici.</div>}
-          <Link href="/amis" className="menu-link">
+          <Link href="/compte" className="menu-link">
             + Ajouter un ami
           </Link>
         </div>

@@ -103,16 +103,16 @@ export async function addFriendByUsername(formData: FormData) {
   const { supabase } = await requireMe()
   const username = String(formData.get('username') ?? '').trim().replace(/^@/, '').toLowerCase()
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-    redirect(`/amis?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
+    redirect(`/compte?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
   }
 
   const { data, error } = await supabase.rpc('add_friend_by_username', { requested_username: username })
   if (error) {
     const key = Object.keys(FRIEND_ERRORS).find((k) => error.message.includes(k))
-    redirect(`/amis?erreur=${encodeURIComponent(key ? FRIEND_ERRORS[key] : "Impossible d'ajouter cet ami.")}`)
+    redirect(`/compte?erreur=${encodeURIComponent(key ? FRIEND_ERRORS[key] : "Impossible d'ajouter cet ami.")}`)
   }
   refresh()
-  redirect(`/amis?ajout=${encodeURIComponent(String(data))}`)
+  redirect(`/compte?ajout=${encodeURIComponent(String(data))}`)
 }
 
 export async function removeFriend(formData: FormData) {
@@ -128,7 +128,7 @@ export async function updateProfile(formData: FormData) {
   const username = String(formData.get('username') ?? '').trim().replace(/^@/, '').toLowerCase()
   const color = String(formData.get('color') ?? '')
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-    redirect(`/amis?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
+    redirect(`/compte?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
   }
   const { error } = await supabase
     .from('profiles')
@@ -138,7 +138,7 @@ export async function updateProfile(formData: FormData) {
     })
     .eq('id', me.id)
   if (error?.code === '23505') {
-    redirect(`/amis?erreur=${encodeURIComponent('Ce username est déjà utilisé.')}`)
+    redirect(`/compte?erreur=${encodeURIComponent('Ce username est déjà utilisé.')}`)
   }
   if (error) throw error
   refresh()

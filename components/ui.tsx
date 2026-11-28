@@ -13,7 +13,7 @@ export function Header({ me }: { me: Profile }) {
   return (
     <header className="head">
       <h1 className="title">Ma liste</h1>
-      <Link href="/amis" aria-label="Mes amis et mon profil">
+      <Link href="/compte" aria-label="Mon compte">
         <Avatar profile={me} size="lg" />
       </Link>
     </header>

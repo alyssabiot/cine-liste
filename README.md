@@ -39,7 +39,7 @@ npm run dev                  # http://localhost:3000
 ## Utilisation
 
 1. Connecte-toi avec ton email (lien magique).
-2. **Mes amis** (ton avatar en haut à droite) : partage ton username. Ajoute un ami en saisissant son username ; vous voyez alors immédiatement vos listes.
+2. **Mon compte** (ton avatar en haut à droite) : choisis ton username et partage-le. Ajoute un ami en saisissant son username ; vous voyez alors immédiatement vos listes.
 3. Ajoute des films depuis la recherche TMDB. Sur **Ma liste**, le menu « En commun avec… » ne garde que les films que toi et tous les amis cochés voulez voir.
 4. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5.
 
@@ -67,7 +67,7 @@ app/
   vus/                Films vus, notes des amis, moyenne
   ajouter/            Recherche TMDB
   film/[id]/          Fiche film
-  amis/               Recherche par username, amis, profil
+  compte/             Profil, ajout d'amis par username, liste d'amis
   login/, auth/       Connexion par lien magique
   actions.ts          Server Actions (liste, amis, auth)
 components/           UI (tickets, avatars, menu de filtre)
