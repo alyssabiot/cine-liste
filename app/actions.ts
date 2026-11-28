@@ -1,7 +1,6 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireMe } from '@/lib/data'
@@ -146,20 +145,47 @@ export async function updateProfile(formData: FormData) {
 
 // --- Auth ------------------------------------------------------------------
 
-export async function sendMagicLink(formData: FormData) {
-  const email = String(formData.get('email') ?? '').trim()
-  const next = String(formData.get('next') || '/')
-  const h = await headers()
-  const origin = h.get('origin') ?? `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`
+const AUTH_ERRORS: Record<string, string> = {
+  invalid_credentials: 'Email ou mot de passe incorrect.',
+  user_already_exists: 'Un compte existe déjà avec cet email.',
+  email_exists: 'Un compte existe déjà avec cet email.',
+  weak_password: 'Mot de passe trop court (6 caractères minimum).',
+  validation_failed: 'Email invalide.',
+}
 
+function safeNext(value: FormDataEntryValue | null) {
+  const next = String(value || '/')
+  return next.startsWith('/') && !next.startsWith('//') ? next : '/'
+}
+
+function credentialsFrom(formData: FormData) {
+  return {
+    email: String(formData.get('email') ?? '').trim(),
+    password: String(formData.get('password') ?? ''),
+  }
+}
+
+function loginError(message: string, params: Record<string, string>): never {
+  redirect(`/login?${new URLSearchParams({ ...params, erreur: message })}`)
+}
+
+export async function signIn(formData: FormData) {
+  const next = safeNext(formData.get('next'))
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
-  })
-  const params = new URLSearchParams({ next })
-  params.set(error ? 'erreur' : 'envoye', error ? error.message : email)
-  redirect(`/login?${params}`)
+  const { error } = await supabase.auth.signInWithPassword(credentialsFrom(formData))
+  if (error) loginError(AUTH_ERRORS[error.code ?? ''] ?? 'Connexion impossible, réessaie.', { next })
+  redirect(next)
+}
+
+export async function signUp(formData: FormData) {
+  const next = safeNext(formData.get('next'))
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.signUp(credentialsFrom(formData))
+  if (error) loginError(AUTH_ERRORS[error.code ?? ''] ?? 'Inscription impossible, réessaie.', { next, mode: 'inscription' })
+  if (!data.session) {
+    loginError('Compte créé, mais la confirmation par email est activée dans Supabase : désactive « Confirm email ».', { next })
+  }
+  redirect('/compte')
 }
 
 export async function signOut() {

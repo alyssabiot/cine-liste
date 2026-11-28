@@ -2,7 +2,7 @@
 
 Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » pour retrouver les films que tu veux voir avec un ou plusieurs amis.
 
-- **Stack** : Next.js 16 (App Router, Server Actions) · Supabase (Auth par lien magique, Postgres + RLS) · TMDB pour les films · Vercel pour l'hébergement.
+- **Stack** : Next.js 16 (App Router, Server Actions) · Supabase (Auth email / mot de passe, Postgres + RLS) · TMDB pour les films · Vercel pour l'hébergement.
 - **Coût** : rien, avec les offres gratuites de Vercel (Hobby), Supabase (Free) et l'API TMDB (usage non commercial).
 
 ## Mise en route
@@ -11,12 +11,16 @@ Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » po
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
 2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql`, `0002_usernames_and_instant_friendships.sql` puis `0003_drop_display_name.sql`.
-3. **Authentication → URL Configuration** :
-   - *Site URL* : l'URL de prod (ex. `https://cine-liste.vercel.app`).
-   - *Redirect URLs* : ajoute `http://localhost:3000/**` et `https://cine-liste.vercel.app/**`.
+3. **Authentication → Sign In / Providers → Email** : laisse le fournisseur Email activé et **désactive « Confirm email »**. L'app n'envoie ainsi aucun email.
 4. **Project Settings → API** : récupère l'URL du projet et la clé *publishable* (l'ancienne clé `anon` fonctionne aussi).
 
-> L'envoi d'emails intégré de Supabase est limité à quelques emails par heure : suffisant à deux, mais branche un SMTP (Resend, Brevo…) si vous êtes plus nombreux.
+> **Comptes créés avec l'ancien lien magique** : ils n'ont pas de mot de passe. Définis-en un depuis le SQL Editor :
+>
+> ```sql
+> update auth.users
+> set encrypted_password = extensions.crypt('nouveau_mot_de_passe', extensions.gen_salt('bf'))
+> where email = 'toi@exemple.com';
+> ```
 
 ### 2. TMDB
 
@@ -38,7 +42,7 @@ npm run dev                  # http://localhost:3000
 
 ## Utilisation
 
-1. Connecte-toi avec ton email (lien magique).
+1. Crée un compte avec ton email et un mot de passe.
 2. **Mon compte** (ton avatar en haut à droite) : choisis ton username et partage-le. Ajoute un ami en saisissant son username ; vous voyez alors immédiatement vos listes.
 3. Ajoute des films depuis la recherche TMDB. Sur **Ma liste**, le menu « En commun avec… » ne garde que les films que toi et tous les amis cochés voulez voir.
 4. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5.
@@ -68,7 +72,7 @@ app/
   ajouter/            Recherche TMDB
   film/[id]/          Fiche film
   compte/             Profil, ajout d'amis par username, liste d'amis
-  login/, auth/       Connexion par lien magique
+  login/              Connexion / inscription email + mot de passe
   actions.ts          Server Actions (liste, amis, auth)
 components/           UI (tickets, avatars, menu de filtre)
 lib/                  Clients Supabase, TMDB, helpers
