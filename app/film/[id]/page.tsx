@@ -55,7 +55,7 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
                 <div key={r.user_id} className="card">
                   <Avatar profile={f} />
                   <div style={{ fontSize: 14 }}>
-                    <div style={{ fontWeight: 600 }}>{f.display_name}</div>
+                    <div style={{ fontWeight: 600 }}>{f.username}</div>
                     <div className="muted small">
                       {r.status === 'watched' ? `L'a vu${r.rating ? ` · ${r.rating}/5` : ''}` : 'Dans sa liste à voir'}
                     </div>

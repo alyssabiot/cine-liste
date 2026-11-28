@@ -1,4 +1,4 @@
-export type Profile = { id: string; username: string; display_name: string; color: string }
+export type Profile = { id: string; username: string; color: string }
 
 export type Movie = {
   tmdb_id: number

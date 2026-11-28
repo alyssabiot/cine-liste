@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { initial, inkOn, type Profile } from '@/lib/format'
 
-export function Avatar({ profile, size = 'md' }: { profile: Pick<Profile, 'display_name' | 'color'>; size?: 'sm' | 'md' | 'lg' }) {
+export function Avatar({ profile, size = 'md' }: { profile: Pick<Profile, 'username' | 'color'>; size?: 'sm' | 'md' | 'lg' }) {
   return (
     <span className={`avatar avatar-${size}`} style={{ background: profile.color, color: inkOn(profile.color) }} aria-hidden="true">
-      {initial(profile.display_name)}
+      {initial(profile.username)}
     </span>
   )
 }

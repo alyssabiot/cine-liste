@@ -13,7 +13,7 @@ export async function requireMe() {
 
   const { data: me } = await supabase
     .from('profiles')
-    .select('id, username, display_name, color')
+    .select('id, username, color')
     .eq('id', userId)
     .single<Profile>()
   if (!me) redirect('/login')
@@ -30,9 +30,9 @@ export async function getFriends(supabase: Supabase, myId: string): Promise<Prof
 
   const { data } = await supabase
     .from('profiles')
-    .select('id, username, display_name, color')
+    .select('id, username, color')
     .in('id', ids)
-    .order('display_name')
+    .order('username')
   return (data ?? []) as Profile[]
 }
 

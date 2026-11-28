@@ -10,7 +10,7 @@ Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » po
 ### 1. Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql` puis `0002_usernames_and_instant_friendships.sql`.
+2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql`, `0002_usernames_and_instant_friendships.sql` puis `0003_drop_display_name.sql`.
 3. **Authentication → URL Configuration** :
    - *Site URL* : l'URL de prod (ex. `https://cine-liste.vercel.app`).
    - *Redirect URLs* : ajoute `http://localhost:3000/**` et `https://cine-liste.vercel.app/**`.
@@ -47,7 +47,7 @@ npm run dev                  # http://localhost:3000
 
 | Table | Contenu |
 |---|---|
-| `profiles` | username unique, prénom et couleur d'avatar |
+| `profiles` | username unique et couleur d'avatar |
 | `friendships` | une ligne par paire d'amis (`user_a < user_b`), créée à l'ajout d'un username |
 | `movies` | cache des infos TMDB, partagé |
 | `user_movies` | la liste de chacun : statut à voir / vu, note, date, commentaire perso |

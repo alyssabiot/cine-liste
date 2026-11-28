@@ -59,7 +59,7 @@ export default async function MaListe({ searchParams }: { searchParams: Promise<
                           <Avatar key={f.id} profile={f} size="sm" />
                         ))}
                       </span>
-                      {common.length === 1 ? `${common[0].display_name} aussi` : `${common.length} amis`}
+                      {common.length === 1 ? `${common[0].username} aussi` : `${common.length} amis`}
                     </span>
                   )}
                 </div>

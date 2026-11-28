@@ -126,7 +126,6 @@ export async function removeFriend(formData: FormData) {
 export async function updateProfile(formData: FormData) {
   const { supabase, me } = await requireMe()
   const username = String(formData.get('username') ?? '').trim().replace(/^@/, '').toLowerCase()
-  const display_name = String(formData.get('display_name') ?? '').trim().slice(0, 40)
   const color = String(formData.get('color') ?? '')
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
     redirect(`/amis?erreur=${encodeURIComponent(FRIEND_ERRORS.invalid_username)}`)
@@ -135,7 +134,6 @@ export async function updateProfile(formData: FormData) {
     .from('profiles')
     .update({
       username,
-      display_name: display_name || me.display_name,
       color: /^#[0-9a-f]{6}$/i.test(color) ? color : me.color,
     })
     .eq('id', me.id)
