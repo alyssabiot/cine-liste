@@ -10,7 +10,7 @@ Chacun sa liste de films à voir et vus, et un filtre « En commun avec… » po
 ### 1. Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql`, `0002_usernames_and_instant_friendships.sql` puis `0003_drop_display_name.sql`.
+2. **SQL Editor** → sur un nouveau projet, exécute dans l'ordre les migrations `0001_init.sql`, `0002_usernames_and_instant_friendships.sql`, `0003_drop_display_name.sql` puis `0004_watched_with.sql`.
 3. **Authentication → Sign In / Providers → Email** : laisse le fournisseur Email activé et **désactive « Confirm email »**. L'app n'envoie ainsi aucun email.
 4. **Project Settings → API** : récupère l'URL du projet et la clé *publishable* (l'ancienne clé `anon` fonctionne aussi).
 
@@ -45,7 +45,8 @@ npm run dev                  # http://localhost:3000
 1. Crée un compte avec ton email et un mot de passe.
 2. **Mon compte** (ton avatar en haut à droite) : choisis ton username et partage-le. Ajoute un ami en saisissant son username ; vous voyez alors immédiatement vos listes.
 3. Ajoute des films depuis la recherche TMDB. Sur **Ma liste**, le menu « En commun avec… » ne garde que les films que toi et tous les amis cochés voulez voir.
-4. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5.
+4. Dans **Mon compte**, clique sur un ami pour voir sa liste à voir et ajouter ses films à la tienne.
+5. Sur la fiche d'un film : où le voir en streaming en France, qui l'a aussi dans sa liste, « On l'a vu » avec une note sur 5 et les amis avec qui tu l'as vu.
 
 ## Modèle de données
 
@@ -54,7 +55,7 @@ npm run dev                  # http://localhost:3000
 | `profiles` | username unique et couleur d'avatar |
 | `friendships` | une ligne par paire d'amis (`user_a < user_b`), créée à l'ajout d'un username |
 | `movies` | cache des infos TMDB, partagé |
-| `user_movies` | la liste de chacun : statut à voir / vu, note, date, commentaire perso |
+| `user_movies` | la liste de chacun : statut à voir / vu, note, date, amis avec qui il a été vu, commentaire perso |
 
 Règles RLS : chacun modifie uniquement sa liste ; on lit sa liste et celles de ses amis.
 
@@ -72,6 +73,7 @@ app/
   ajouter/            Recherche TMDB
   film/[id]/          Fiche film
   compte/             Profil, ajout d'amis par username, liste d'amis
+  ami/[id]/           Liste à voir d'un ami, ajout de ses films à la mienne
   login/              Connexion / inscription email + mot de passe
   actions.ts          Server Actions (liste, amis, auth)
 components/           UI (tickets, avatars, menu de filtre)

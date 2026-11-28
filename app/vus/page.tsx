@@ -3,7 +3,7 @@ import { Avatar, Header, Poster, Tabs } from '@/components/ui'
 import { DAY_FMT, getFriends, MONTH_FMT, requireMe, type Movie, type UserMovie } from '@/lib/data'
 import { posterUrl } from '@/lib/tmdb'
 
-type Row = Pick<UserMovie, 'tmdb_id' | 'status' | 'rating' | 'watched_at' | 'added_at'> & { movies: Movie }
+type Row = Pick<UserMovie, 'tmdb_id' | 'status' | 'rating' | 'watched_at' | 'watched_with' | 'added_at'> & { movies: Movie }
 
 export default async function Vus() {
   const { supabase, me } = await requireMe()
@@ -11,7 +11,7 @@ export default async function Vus() {
 
   const { data } = await supabase
     .from('user_movies')
-    .select('tmdb_id, status, rating, watched_at, added_at, movies(*)')
+    .select('tmdb_id, status, rating, watched_at, watched_with, added_at, movies(*)')
     .eq('user_id', me.id)
   const rows = (data ?? []) as unknown as Row[]
   const watched = rows
@@ -50,9 +50,10 @@ export default async function Vus() {
             {month}
           </h2>
           <div className="list" style={{ paddingTop: 0 }}>
-            {items.map(({ tmdb_id, rating, watched_at, movies: m }) => {
+            {items.map(({ tmdb_id, rating, watched_at, watched_with, movies: m }) => {
               const others = friendRatings.get(tmdb_id) ?? []
               const all = [rating, ...others.map((o) => o.rating)].filter((x): x is number => !!x)
+              const companions = friends.filter((f) => watched_with.includes(f.id))
               const avg = all.length ? (all.reduce((s, x) => s + x, 0) / all.length).toFixed(1).replace('.', ',') : null
               return (
                 <Link key={tmdb_id} href={`/film/${tmdb_id}`} className="ticket">
@@ -61,7 +62,10 @@ export default async function Vus() {
                     <div className="ticket-title" style={{ fontSize: 15 }}>
                       {m.title}
                     </div>
-                    <div className="ticket-meta">{watched_at ? `Vu le ${DAY_FMT.format(new Date(watched_at))}` : 'Vu'}</div>
+                    <div className="ticket-meta">
+                      {watched_at ? `Vu le ${DAY_FMT.format(new Date(watched_at))}` : 'Vu'}
+                      {companions.length > 0 && ` avec ${companions.map((f) => `@${f.username}`).join(', ')}`}
+                    </div>
                     <div className="ratings">
                       <span>
                         <Avatar profile={me} size="sm" />

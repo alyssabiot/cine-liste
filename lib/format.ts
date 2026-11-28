@@ -19,6 +19,7 @@ export type UserMovie = {
   rating: number | null
   note: string | null
   watched_at: string | null
+  watched_with: string[]
   added_at: string
 }
 

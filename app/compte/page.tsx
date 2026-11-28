@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { addFriendByUsername, removeFriend, signOut, updateProfile } from '@/app/actions'
 import { Avatar, BackButton } from '@/components/ui'
 import { getFriends, requireMe } from '@/lib/data'
@@ -95,8 +96,18 @@ export default async function Compte({
           {friends.length === 0 && <p className="muted small">Personne pour l&apos;instant.</p>}
           {friends.map((f) => (
             <div key={f.id} className="card">
-              <Avatar profile={f} />
-              <span style={{ flex: 1, fontWeight: 600 }}>@{f.username}</span>
+              <Link
+                href={`/ami/${f.id}`}
+                style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, color: 'inherit' }}
+              >
+                <Avatar profile={f} />
+                <span style={{ fontWeight: 600 }}>
+                  @{f.username}
+                  <span className="muted small" style={{ display: 'block', fontWeight: 400 }}>
+                    Voir sa liste
+                  </span>
+                </span>
+              </Link>
               <form action={removeFriend}>
                 <input type="hidden" name="friend_id" value={f.id} />
                 <button className="btn btn-sm" type="submit" aria-label={`Retirer @${f.username} de mes amis`}>

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { requireMe } from '@/lib/data'
+import { getFriends, requireMe } from '@/lib/data'
 import { getMovie, yearOf } from '@/lib/tmdb'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -55,9 +55,11 @@ export async function markWatched(formData: FormData) {
   const tmdbId = tmdbIdFrom(formData)
   const rating = Number(formData.get('rating')) || null
   const watchedAt = String(formData.get('watched_at') || new Date().toISOString().slice(0, 10))
+  const friendIds = new Set((await getFriends(supabase, me.id)).map((f) => f.id))
+  const watchedWith = formData.getAll('watched_with').map(String).filter((id) => friendIds.has(id))
   await ensureMovie(supabase, tmdbId)
   const { error } = await supabase.from('user_movies').upsert(
-    { user_id: me.id, tmdb_id: tmdbId, status: 'watched', rating, watched_at: watchedAt },
+    { user_id: me.id, tmdb_id: tmdbId, status: 'watched', rating, watched_at: watchedAt, watched_with: watchedWith },
     { onConflict: 'user_id,tmdb_id' },
   )
   if (error) throw error
@@ -70,7 +72,7 @@ export async function backToWatch(formData: FormData) {
   const tmdbId = tmdbIdFrom(formData)
   await supabase
     .from('user_movies')
-    .update({ status: 'to_watch', rating: null, watched_at: null })
+    .update({ status: 'to_watch', rating: null, watched_at: null, watched_with: [] })
     .match({ user_id: me.id, tmdb_id: tmdbId })
   refresh()
 }

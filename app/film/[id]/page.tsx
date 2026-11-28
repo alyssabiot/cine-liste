@@ -16,7 +16,7 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
   const friends = await getFriends(supabase, me.id)
   const { data } = await supabase
     .from('user_movies')
-    .select('user_id, tmdb_id, status, rating, note, watched_at, added_at')
+    .select('user_id, tmdb_id, status, rating, note, watched_at, watched_with, added_at')
     .eq('tmdb_id', tmdbId)
   const rows = (data ?? []) as UserMovie[]
   const mine = rows.find((r) => r.user_id === me.id)
@@ -27,6 +27,7 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
   const providers = movie['watch/providers']?.results?.FR
   const backdrop = posterUrl(movie.poster_path, 'w780')
   const today = new Date().toISOString().slice(0, 10)
+  const watchedWith = friends.filter((f) => mine?.watched_with.includes(f.id))
 
   return (
     <main className="page">
@@ -88,6 +89,7 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
           <section className="card" style={{ justifyContent: 'space-between' }}>
             <span>
               Vu{mine.watched_at ? ` le ${new Date(mine.watched_at).toLocaleDateString('fr-FR')}` : ''}
+              {watchedWith.length > 0 && ` avec ${watchedWith.map((f) => `@${f.username}`).join(', ')}`}
             </span>
             <b style={{ color: 'var(--gold)' }}>{mine.rating ? `${mine.rating}/5` : 'Pas de note'}</b>
           </section>
@@ -144,6 +146,19 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
                 </label>
                 <input id="watched_at" name="watched_at" type="date" className="input" defaultValue={mine?.watched_at ?? today} max={today} />
               </div>
+              {friends.length > 0 && (
+                <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+                  <legend className="label" style={{ marginBottom: 6 }}>
+                    Avec qui ?
+                  </legend>
+                  {friends.map((f) => (
+                    <label key={f.id} className="menu-row">
+                      <Avatar profile={f} />@{f.username}
+                      <input type="checkbox" name="watched_with" value={f.id} defaultChecked={mine?.watched_with.includes(f.id)} />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <button className="btn btn-gold" type="submit">
                 Enregistrer
               </button>
