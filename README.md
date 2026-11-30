@@ -38,7 +38,7 @@ npm run dev                  # http://localhost:3000
 
 1. Pousse le dossier sur un dépôt GitHub.
 2. Sur [vercel.com](https://vercel.com) → **Add New → Project** → importe le dépôt.
-3. Ajoute les 3 variables d'environnement de `.env.example`, puis **Deploy**.
+3. Ajoute les 4 variables d'environnement de `.env.example` (pour `CRON_SECRET`, une chaîne aléatoire : `openssl rand -hex 32`), puis **Deploy**.
 
 ## Utilisation
 
@@ -61,7 +61,7 @@ Règles RLS : chacun modifie uniquement sa liste ; on lit sa liste et celles de 
 
 ## Bon à savoir
 
-- Un projet Supabase gratuit est mis en pause après 7 jours sans activité. Il se relance d'un clic depuis le tableau de bord.
+- Un projet Supabase gratuit est mis en pause après 7 jours sans activité. Un cron Vercel quotidien (`vercel.json` → `/api/keepalive`) interroge la base pour l'éviter ; il est visible et déclenchable à la main dans Vercel → **Settings → Cron Jobs**. Si le projet est quand même en pause, il se relance d'un clic depuis le tableau de bord Supabase.
 - Les amis voient toute ta liste. Pour garder des films privés, ajouter une colonne `is_private` à `user_movies` et l'exclure dans la règle de lecture des amis.
 
 ## Arborescence
@@ -75,6 +75,7 @@ app/
   compte/             Profil, ajout d'amis par username, liste d'amis
   ami/[id]/           Liste à voir d'un ami, ajout de ses films à la mienne
   login/              Connexion / inscription email + mot de passe
+  api/keepalive/      Requête quotidienne (Vercel Cron) contre la mise en pause Supabase
   actions.ts          Server Actions (liste, amis, auth)
 components/           UI (tickets, avatars, menu de filtre)
 lib/                  Clients Supabase, TMDB, helpers
