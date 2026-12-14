@@ -7,6 +7,7 @@ export type TmdbSearchResult = {
   original_title: string
   release_date?: string
   poster_path: string | null
+  director?: string | null
 }
 
 export type TmdbMovie = TmdbSearchResult & {
@@ -38,7 +39,14 @@ export async function searchMovies(query: string) {
     include_adult: 'false',
     region: 'FR',
   })
-  return data.results.slice(0, 15)
+  const results = data.results.slice(0, 15)
+  const directors = await Promise.all(results.map((r) => getDirector(r.id).catch(() => null)))
+  return results.map((r, i) => ({ ...r, director: directors[i] }))
+}
+
+async function getDirector(id: number) {
+  const { crew } = await tmdb<{ crew: { job: string; name: string }[] }>(`/movie/${id}/credits`)
+  return crew.find((c) => c.job === 'Director')?.name ?? null
 }
 
 export function getMovie(id: number) {

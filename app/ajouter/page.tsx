@@ -62,7 +62,7 @@ export default async function Ajouter({ searchParams }: { searchParams: Promise<
                   {r.title}
                 </div>
                 <div className="ticket-meta">
-                  {[yearOf(r.release_date), r.original_title !== r.title ? r.original_title : null].filter(Boolean).join(' · ')}
+                  {[yearOf(r.release_date), r.director, r.original_title !== r.title ? r.original_title : null].filter(Boolean).join(' · ')}
                 </div>
               </Link>
               {s ? (
