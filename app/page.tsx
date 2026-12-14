@@ -16,9 +16,10 @@ export default async function MaListe({ searchParams }: { searchParams: Promise<
     .from('user_movies')
     .select('tmdb_id, status, added_at, movies(*)')
     .eq('user_id', me.id)
-    .order('added_at', { ascending: false })
   const rows = (data ?? []) as unknown as Row[]
-  const toWatch = rows.filter((r) => r.status === 'to_watch')
+  const toWatch = rows
+    .filter((r) => r.status === 'to_watch')
+    .sort((a, b) => a.movies.title.localeCompare(b.movies.title, 'fr', { sensitivity: 'base' }))
   const watchedCount = rows.length - toWatch.length
 
   // Quels amis ont aussi ces films dans leur liste « à voir » ?

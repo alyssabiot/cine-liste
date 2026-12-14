@@ -38,6 +38,7 @@ export default async function Vus() {
     const key = MONTH_FMT.format(d)
     groups.set(key, [...(groups.get(key) ?? []), r])
   }
+  for (const items of groups.values()) items.sort((a, b) => a.movies.title.localeCompare(b.movies.title, 'fr', { sensitivity: 'base' }))
 
   return (
     <main className="page">
